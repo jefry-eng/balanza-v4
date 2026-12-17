@@ -1,0 +1,254 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Balanza V4</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090e19;color:#edf2ff;font-family:Arial;padding:15px}
+main{max-width:850px;margin:auto}
+h1{color:#65d6a0;margin-bottom:5px}
+.sub{color:#98a6c0;margin-bottom:20px}
+.card{background:#151e30;border:1px solid #2a3851;border-radius:14px;padding:17px;margin:15px 0}
+h2{font-size:18px;margin:0 0 15px}
+h3{font-size:14px;color:#65d6a0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;color:#aab8d0;font-size:13px;margin-bottom:6px}
+input,select{width:100%;padding:12px;background:#0b1425;border:1px solid #394967;color:white;border-radius:8px;font-size:16px}
+.field{margin-bottom:12px}
+.result{background:#0b1425;padding:13px;border-radius:9px;margin-top:10px}
+.result span{display:block;color:#9baac4;font-size:12px}
+.result strong{display:block;font-size:22px;margin-top:6px}
+.green{color:#65d6a0}
+.red{color:#ff8585}
+.yellow{color:#ffd477}
+.info{font-size:12px;color:#98a6c0;line-height:1.6}
+button{width:100%;padding:14px;background:#65d6a0;border:0;border-radius:9px;font-size:15px;font-weight:bold;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:12px 5px;border-bottom:1px solid #2a3851}
+td:last-child{text-align:right;font-weight:bold}
+@media(max-width:550px){.grid{grid-template-columns:1fr}body{padding:10px}}
+</style>
+</head>
+<body>
+<main>
+<h1>⚖️ BALANZA V4</h1>
+<div class="sub">EXNESS + FUTUROS | Calculadora de cobertura y recuperación</div>
+
+<div class="card">
+<h2>1. EXNESS — BROKER</h2>
+<div class="field">
+<label>Instrumento</label>
+<select id="instrument">
+<option value="ustec">USTEC — NASDAQ normal</option>
+<option value="gold">XAUUSD — ORO</option>
+</select>
+</div>
+
+<div class="grid">
+<div class="field">
+<label>Riesgo deseado ($)</label>
+<input id="brisk" type="number" value="100" step="0.01">
+</div>
+<div class="field">
+<label>Stop Loss (distancia de precio)</label>
+<input id="bsl" type="number" value="50" step="0.01">
+</div>
+<div class="field">
+<label>Take Profit (distancia de precio)</label>
+<input id="btp" type="number" value="100" step="0.01">
+</div>
+</div>
+
+<div class="result">
+<span>LOTES RECOMENDADOS</span>
+<strong class="green" id="lots">0.00</strong>
+</div>
+<div class="grid">
+<div class="result">
+<span>Pérdida al SL</span>
+<strong class="red" id="bloss">$0</strong>
+</div>
+<div class="result">
+<span>Ganancia al TP</span>
+<strong class="green" id="bprofit">$0</strong>
+</div>
+</div>
+<div class="result">
+<span>Valor monetario por 1.00 de movimiento y 1 lote</span>
+<strong id="bvalue">$1</strong>
+</div>
+<p class="info" id="bnote">USTEC: contrato 1. Volumen mínimo 0.05.</p>
+</div>
+
+<div class="card">
+<h2>2. EMPRESA DE FONDEO — FUTUROS</h2>
+<div class="grid">
+<div class="field">
+<label>Contrato</label>
+<select id="future">
+<option value="2">MNQ — Micro Nasdaq</option>
+<option value="20">NQ — Nasdaq completo</option>
+</select>
+</div>
+<div class="field">
+<label>Riesgo máximo permitido ($)</label>
+<input id="frisk" type="number" value="200" step="0.01">
+</div>
+<div class="field">
+<label>Stop Loss (puntos)</label>
+<input id="fsl" type="number" value="40" step="0.25">
+</div>
+<div class="field">
+<label>Take Profit (puntos)</label>
+<input id="ftp" type="number" value="80" step="0.25">
+</div>
+</div>
+
+<div class="result">
+<span>CONTRATOS RECOMENDADOS</span>
+<strong class="green" id="contracts">0 MNQ</strong>
+</div>
+<div class="grid">
+<div class="result">
+<span>Pérdida al SL</span>
+<strong class="red" id="floss">$0</strong>
+</div>
+<div class="result">
+<span>Ganancia al TP</span>
+<strong class="green" id="fprofit">$0</strong>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>3. BALANZA CRUZADA</h2>
+<p class="info">Compara los dos escenarios: el broker gana mientras futuros pierde, o futuros gana mientras el broker pierde.</p>
+<table>
+<tr><td>Broker gana TP / Futuros pierde SL</td><td id="scenario1">$0</td></tr>
+<tr><td>Futuros gana TP / Broker pierde SL</td><td id="scenario2">$0</td></tr>
+<tr><td>Riesgo combinado de ambos SL</td><td id="combined">$0</td></tr>
+</table>
+<div class="result">
+<span>Resultado neto si ambos alcanzan sus objetivos opuestos</span>
+<strong id="best">$0</strong>
+</div>
+</div>
+
+<div class="card">
+<h2>4. CONTROL DE RECUPERACIÓN</h2>
+<div class="grid">
+<div class="field">
+<label>Inversión acumulada ($)</label>
+<input id="investment" type="number" value="100">
+</div>
+<div class="field">
+<label>Dinero recuperado ($)</label>
+<input id="recovery" type="number" value="0">
+</div>
+</div>
+<div class="result">
+<span>Falta por recuperar</span>
+<strong class="yellow" id="remaining">$100.00</strong>
+</div>
+<div class="result">
+<span>Recuperación completada</span>
+<strong class="green" id="percent">0%</strong>
+</div>
+</div>
+
+<div class="card">
+<h2>5. REFERENCIA DE LA BALANZA</h2>
+<table>
+<tr><td>USTEC Exness</td><td>Contrato 1</td></tr>
+<tr><td>XAUUSD Exness</td><td>Contrato 100 oz</td></tr>
+<tr><td>MNQ</td><td>$2 por punto</td></tr>
+<tr><td>NQ</td><td>$20 por punto</td></tr>
+</table>
+<p class="info">Los cálculos no incluyen spread, deslizamiento, swaps ni posibles comisiones. Los lotajes se redondean hacia abajo para no superar el riesgo establecido.</p>
+</div>
+
+<button onclick="resetAll()">RESTABLECER CALCULADORA</button>
+<p class="info">BALANZA V4 · Exness + Prop Firms · Verifica siempre los datos antes de operar.</p>
+</main>
+
+<script>
+const el=id=>document.getElementById(id);
+const val=id=>Math.max(0,Number(el(id).value)||0);
+const cash=n=>(n<0?"-":"")+"$"+Math.abs(n).toFixed(2);
+
+function calculate(){
+ const instrument=el("instrument").value;
+ const bValue=instrument==="ustec"?1:100;
+ const minLot=instrument==="ustec"?0.05:0.01;
+ const bRisk=val("brisk");
+ const bSL=val("bsl");
+ const bTP=val("btp");
+
+ el("bvalue").textContent="$"+bValue.toFixed(2);
+ el("bnote").textContent=instrument==="ustec"
+ ? "USTEC: contrato 1, pip 0.1, lote mínimo 0.05. Distancias expresadas en puntos."
+ : "XAUUSD: contrato 100 onzas, pip 0.01, lote mínimo 0.01. Distancias expresadas en dólares de precio.";
+
+ let exactLots=bSL>0?bRisk/(bSL*bValue):0;
+ let lots=Math.floor((exactLots+1e-10)*100)/100;
+ let valid=lots>=minLot;
+ if(!valid)lots=0;
+
+ let bLoss=lots*bSL*bValue;
+ let bProfit=lots*bTP*bValue;
+
+ el("lots").textContent=valid?lots.toFixed(2)+" lotes":"No alcanza el lote mínimo";
+ el("bloss").textContent=cash(bLoss);
+ el("bprofit").textContent=cash(bProfit);
+
+ const point=Number(el("future").value);
+ const fRisk=val("frisk");
+ const fSL=val("fsl");
+ const fTP=val("ftp");
+ let exactContracts=fSL>0?fRisk/(fSL*point):0;
+ let contracts=Math.floor(exactContracts+1e-10);
+ let fLoss=contracts*fSL*point;
+ let fProfit=contracts*fTP*point;
+ let name=point===2?"MNQ":"NQ";
+
+ el("contracts").textContent=contracts+" "+name;
+ el("floss").textContent=cash(fLoss);
+ el("fprofit").textContent=cash(fProfit);
+
+ let s1=bProfit-fLoss;
+ let s2=fProfit-bLoss;
+ let total=bLoss+fLoss;
+
+ el("scenario1").textContent=cash(s1);
+ el("scenario2").textContent=cash(s2);
+ el("combined").textContent=cash(total);
+ el("best").textContent=cash(Math.max(s1,s2));
+ el("scenario1").className=s1>=0?"green":"red";
+ el("scenario2").className=s2>=0?"green":"red";
+ el("best").className=Math.max(s1,s2)>=0?"green":"red";
+
+ let investment=val("investment");
+ let recovery=val("recovery");
+ let remaining=Math.max(0,investment-recovery);
+ let pct=investment>0?Math.min(100,recovery/investment*100):0;
+ el("remaining").textContent=cash(remaining);
+ el("percent").textContent=pct.toFixed(1)+"%";
+}
+
+function resetAll(){
+ document.querySelectorAll("input").forEach(i=>i.value=i.defaultValue);
+ el("instrument").value="ustec";
+ el("future").value="2";
+ calculate();
+}
+document.querySelectorAll("input,select").forEach(i=>{
+ i.addEventListener("input",calculate);
+ i.addEventListener("change",calculate);
+});
+calculate();
+</script>
+</body>
+</html>
